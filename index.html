@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>🌷 Buona Festa della Mamma!</title>
+    <link href="https://fonts.googleapis.com/css2?family=Ballet:opsz@16..72&family=Dancing+Script:wght@400;700&family=Quicksand:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: linear-gradient(135deg, #f9e4f0, #fce4ec);
+            --card-front-bg: #ffffff;
+            --card-back-bg: #fff9fb;
+            --border-color: #ffb6c1;
+            --text-dark: #4a2545;
+            --text-accent: #c2185b;
+            --text-soft: #b56576;
+            --close-color: #c0607a;
+            --close-bg: rgba(255,255,255,0.7);
+            --shadow: 0 15px 35px rgba(0,0,0,0.15);
+            --photo-border: #d6336c;
+            --photo-bg: #fff0f5;
+        }
+
+        body.dark-mode {
+            --bg: linear-gradient(135deg, #1a1a2e, #16213e);
+            --card-front-bg: #2a2a40;
+            --card-back-bg: #2a2a3e;
+            --border-color: #6c5b7b;
+            --text-dark: #e0d7ff;
+            --text-accent: #ffb3c6;
+            --text-soft: #c0b0d0;
+            --close-color: #d8b4e2;
+            --close-bg: rgba(30,30,50,0.7);
+            --shadow: 0 15px 35px rgba(0,0,0,0.5);
+            --photo-border: #ffb3c6;
+            --photo-bg: #3a2e4a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            background: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Quicksand', sans-serif;
+            padding: 20px;
+            overflow-x: hidden;
+            user-select: none;
+            position: relative;
+            transition: background 0.5s, color 0.5s;
+            margin: 0;
+        }
+
+        /* Petali animati in background */
+        .petals-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            overflow: hidden;
+        }
+
+        .petal {
+            position: absolute;
+            top: -10vh;
+            font-size: 2rem;
+            animation: petalFall linear infinite;
+            opacity: 0.8;
+            user-select: none;
+        }
+
+        @keyframes petalFall {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0.9;
+            }
+            70% {
+                opacity: 0.8;
+            }
+            100% {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0.3;
+            }
+        }
+
+        /* Toggle giorno/notte */
+        .theme-toggle {
+            position: fixed;
+            top: 15px;
+            right: 20px;
+            font-size: 1.8rem;
+            background: var(--close-bg);
+            border-radius: 50%;
+            width: 44px;
+            height: 44px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            z-index: 1000;
+            transition: all 0.3s;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Contenitore 3D */
+        .card-scene {
+            width: 90vw;
+            max-width: 400px;
+            perspective: 1200px;
+            z-index: 2;
+            position: relative;
+        }
+
+        .card {
+            position: relative;
+            width: 100%;
+            padding-bottom: 140%;
+            transform-style: preserve-3d;
+            transition: transform 0.7s ease;
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .card.is-flipped {
+            transform: rotateY(180deg);
+        }
+
+        /* Facce del biglietto */
+        .card__face {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            border-radius: 20px;
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 25px;
+        }
+
+        /* COPERTINA */
+        .card__face--front {
+            background: var(--card-front-bg);
+            border: 4px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            transition: background 0.5s, border-color 0.5s;
+        }
+
+        .cover-flower {
+            font-size: 3.5rem;
+            line-height: 1;
+        }
+
+        .cover-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            color: var(--text-accent);
+            text-align: center;
+            line-height: 1.3;
+            margin: 0 10px;
+        }
+
+        .cover-sub {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 1rem;
+            color: var(--text-soft);
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            border-top: 2px dashed var(--border-color);
+            padding-top: 12px;
+            margin-top: 5px;
+        }
+
+        .ribbon {
+            position: absolute;
+            top: 15px;
+            font-size: 2.2rem;
+        }
+
+        /* INTERNO */
+        .card__face--back {
+            background: var(--card-back-bg);
+            transform: rotateY(180deg);
+            overflow-y: auto;
+            justify-content: flex-start;
+            padding: 30px 20px 20px;
+            gap: 20px;
+            transition: background 0.5s;
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 12px;
+            right: 18px;
+            font-size: 1.5rem;
+            color: var(--close-color);
+            background: var(--close-bg);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 5;
+            cursor: pointer;
+            box-shadow: var(--shadow);
+            transition: background 0.2s;
+        }
+
+        .close-btn:hover { background: rgba(255,230,240,0.9); }
+
+        .inner-message {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.6rem;
+            color: var(--text-dark);
+            line-height: 1.5;
+            white-space: pre-line;
+            margin-top: 30px;
+        }
+
+        .inner-message strong {
+            font-family: 'Ballet', cursive;
+            font-size: 2.4rem;
+            color: var(--text-accent);
+            font-weight: 400;
+            line-height: 1.2;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        /* Contenitore foto con fallback */
+        .photo-placeholder {
+            width: 75%;
+            max-width: 220px;
+            aspect-ratio: 1 / 1;
+            border: 3px dashed var(--photo-border);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-soft);
+            font-size: 0.9rem;
+            font-family: 'Quicksand', sans-serif;
+            background: var(--photo-bg);
+            margin: 10px auto;
+            padding: 10px;
+            transition: all 0.3s;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .photo-placeholder img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 18px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Fallback: appare solo se l'immagine manca */
+        .photo-fallback {
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: var(--text-soft);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .photo-fallback .flower-icon {
+            font-size: 3rem;
+            margin-bottom: 8px;
+        }
+
+        .footer-date {
+            font-family: 'Quicksand', sans-serif;
+            font-size: 0.9rem;
+            color: var(--text-soft);
+            margin-top: auto;
+            padding-top: 15px;
+            border-top: 1px solid var(--border-color);
+            width: 100%;
+        }
+
+        /* Cuoricini volanti (all'apertura) */
+        .heart {
+            position: fixed;
+            z-index: 999;
+            pointer-events: none;
+            font-size: 1.8rem;
+            animation: rise 3s linear forwards;
+            opacity: 0.9;
+        }
+
+        @keyframes rise {
+            0% {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-110vh) scale(0.3);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 360px) {
+            .cover-title { font-size: 1.8rem; }
+            .inner-message { font-size: 1.4rem; }
+            .inner-message strong { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Petali animati come sfondo -->
+    <div class="petals-container" id="petalsContainer"></div>
+
+    <!-- Toggle modalità notte -->
+    <div class="theme-toggle" id="themeToggle">🌙</div>
+
+    <div class="card-scene">
+        <div class="card" id="motherCard">
+            <!-- COPERTINA -->
+            <div class="card__face card__face--front">
+                <div class="ribbon">🎀</div>
+                <div class="cover-flower">🌸🌺🌼</div>
+                <h1 class="cover-title">Alla mia<br>meravigliosa<br>Mamma</h1>
+                <p class="cover-sub">Festa della Mamma</p>
+                <div class="cover-flower">💐</div>
+            </div>
+
+            <!-- INTERNO -->
+            <div class="card__face card__face--back">
+                <span class="close-btn" id="closeBtn">✕</span>
+
+              
+                <div class="inner-message">
+                    <strong>Mamma,</strong>
+                    Sei la prima voce che ho sentito,
+                    il primo calore che ho conosciuto.
+                    
+                    Nel tuo abbraccio c'è ancora 
+                    il posto più sicuro del mondo.
+                    
+                    Ci sono parole che non so dirti,
+                    ma le senti comunque — perché sei mamma.
+                    
+                    Ti voglio un mondo di bene! ❤️
+                    
+                    <em>Buona Festa della Mamma!</em>
+                </div>
+
+                <div class="footer-date">
+                    10 Maggio 2026 🌷
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ---------- GENERAZIONE PETALI ANIMATI ----------
+        const petalsContainer = document.getElementById('petalsContainer');
+        const emojiList = ['🌸', '🌺', '🌼', '💮', '🌷'];
+
+        function createPetal() {
+            const petal = document.createElement('div');
+            petal.className = 'petal';
+            petal.textContent = emojiList[Math.floor(Math.random() * emojiList.length)];
+            const left = Math.random() * 100;
+            const size = 1.5 + Math.random() * 2.5;
+            const duration = 8 + Math.random() * 12;
+            const delay = Math.random() * 5;
+            petal.style.left = left + '%';
+            petal.style.fontSize = size + 'rem';
+            petal.style.animationDuration = duration + 's';
+            petal.style.animationDelay = delay + 's';
+            petalsContainer.appendChild(petal);
+        }
+
+        for (let i = 0; i < 35; i++) {
+            createPetal();
+        }
+
+        // ---------- MODALITÀ NOTTE ----------
+        const themeToggle = document.getElementById('themeToggle');
+        const body = document.body;
+
+        const savedTheme = localStorage.getItem('mother-card-theme');
+        if (savedTheme === 'dark') {
+            body.classList.add('dark-mode');
+            themeToggle.textContent = '☀️';
+        }
+
+        themeToggle.addEventListener('click', () => {
+            body.classList.toggle('dark-mode');
+            const isDark = body.classList.contains('dark-mode');
+            themeToggle.textContent = isDark ? '☀️' : '🌙';
+            localStorage.setItem('mother-card-theme', isDark ? 'dark' : 'light');
+        });
+
+        // ---------- BIGLIETTO FLIP E CUORI ----------
+        const card = document.getElementById('motherCard');
+        const closeBtn = document.getElementById('closeBtn');
+        let heartInterval = null;
+        const heartContainer = document.body;
+
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.className = 'heart';
+            heart.textContent = '❤️';
+            heart.style.left = Math.random() * 90 + 5 + '%';
+            const size = 1.2 + Math.random() * 2;
+            heart.style.fontSize = size + 'rem';
+            heart.style.animationDuration = 2.5 + Math.random() * 2 + 's';
+            heartContainer.appendChild(heart);
+
+            heart.addEventListener('animationend', () => {
+                heart.remove();
+            });
+        }
+
+        function startHearts() {
+            if (heartInterval) clearInterval(heartInterval);
+            heartInterval = setInterval(createHeart, 180);
+            setTimeout(() => {
+                clearInterval(heartInterval);
+                heartInterval = null;
+            }, 3500);
+        }
+
+        function stopHearts() {
+            if (heartInterval) {
+                clearInterval(heartInterval);
+                heartInterval = null;
+            }
+            document.querySelectorAll('.heart').forEach(h => h.remove());
+        }
+
+        card.addEventListener('click', function(e) {
+            if (e.target.closest('#closeBtn')) return;
+            this.classList.toggle('is-flipped');
+            if (this.classList.contains('is-flipped')) {
+                setTimeout(startHearts, 650);
+            } else {
+                stopHearts();
+            }
+        });
+
+        closeBtn.addEventListener('click', function(e) {
+            e.stopPropagation();
+            card.classList.remove('is-flipped');
+            stopHearts();
+        });
+
+        document.querySelector('.card__face--back').addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+    </script>
+</body>
+</html>
